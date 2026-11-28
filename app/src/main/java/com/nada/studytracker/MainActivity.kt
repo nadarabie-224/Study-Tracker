@@ -20,10 +20,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             StudyTrackerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    AddTopicScreen(
+                        onSaveClick = {_, _ ->
+                            // Handle the save action here
+                        }, modifier = Modifier.padding(innerPadding))
+
+
                 }
             }
         }
