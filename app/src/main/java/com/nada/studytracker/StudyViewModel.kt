@@ -23,10 +23,10 @@ class StudyViewModel : ViewModel() {
         _topics.update { currentList -> currentList + newTopic }
     }
 
-    fun toggleTopicDone(topicToToggle: Topic) {
+    fun toggleTopicDone(topicId: String) {
         _topics.update { currentList ->
             currentList.map { topic ->
-                if (topic == topicToToggle) {
+                if (topic.id == topicId) {
                     topic.copy(isDone = !topic.isDone)
                 } else {
                     topic

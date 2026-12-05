@@ -28,7 +28,7 @@ fun TopicListScreen(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 8.dp)
     ) {
-        items(topics) { topic ->
+        items(topics, key = { it.id }) { topic ->
             TopicCard(
                 title = topic.title,
                 isDone = topic.isDone

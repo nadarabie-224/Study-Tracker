@@ -1,34 +1,68 @@
 package com.nada.studytracker
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.nada.studytracker.ui.theme.StudyTrackerTheme
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            StudyTrackerTheme {
-                val viewModel: StudyViewModel = viewModel()
-                val topics by viewModel.topics.collectAsState()
+@Composable
+fun AddTopicScreen(
+    onSaveClick: (String, String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var title by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TopicListScreen(
-                        topics = topics,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text("Topic Title") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = { Text("Short Note") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                if (title.isNotBlank()) {
+                    onSaveClick(title, note)
+                    title = ""
+                    note = ""
                 }
-            }
-        }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "Save")        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddTopicScreenPreview() {
+    StudyTrackerTheme {
+        AddTopicScreen(onSaveClick = { _, _ -> })
     }
 }
