@@ -1,37 +1,32 @@
 package com.nada.studytracker
 
-import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class StudyViewModel : ViewModel() {
+class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _topics = MutableStateFlow(
-        listOf(
-            Topic(title = "Kotlin Basics", isDone = true),
-            Topic(title = "Jetpack Compose UI", isDone = true),
-            Topic(title = "LazyColumn Lists", isDone = false),
-            Topic(title = "State & ViewModel", isDone = false)
-        )
+    private val topicDao = StudyDatabase.getDatabase(application).topicDao()
+
+    val topics: StateFlow<List<Topic>> = topicDao.getAllTopics().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
     )
-    val topics: StateFlow<List<Topic>> = _topics.asStateFlow()
 
     fun addTopic(title: String, note: String) {
-        val newTopic = Topic(title = title, note = note, isDone = false)
-        _topics.update { currentList -> currentList + newTopic }
+        viewModelScope.launch {
+            topicDao.insertTopic(Topic(title = title, note = note))
+        }
     }
 
     fun toggleTopicDone(topicId: String) {
-        _topics.update { currentList ->
-            currentList.map { topic ->
-                if (topic.id == topicId) {
-                    topic.copy(isDone = !topic.isDone)
-                } else {
-                    topic
-                }
-            }
+        viewModelScope.launch {
+            topicDao.toggleTopicDone(topicId)
         }
     }
 }
