@@ -47,12 +47,11 @@ fun AddTopicScreen(
 
         Button(
             onClick = {
-                if (title.isNotBlank()) {
-                    onSaveClick(title, note)
-                    title = ""
-                    note = ""
-                }
+                onSaveClick(title, note)
+                title = ""
+                note = ""
             },
+            enabled = title.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Save")

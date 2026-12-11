@@ -12,11 +12,11 @@ import kotlinx.coroutines.launch
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val topicDao = StudyDatabase.Companion.getDatabase(application).topicDao()
+    private val topicDao = StudyDatabase.getDatabase(application).topicDao()
 
     val topics: StateFlow<List<Topic>> = topicDao.getAllTopics().stateIn(
         scope = viewModelScope,
-        started = SharingStarted.Companion.WhileSubscribed(5000),
+        started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
 

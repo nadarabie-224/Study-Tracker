@@ -12,7 +12,7 @@ interface TopicDao {
     @Query("SELECT * FROM topics")
     fun getAllTopics(): Flow<List<Topic>>
 
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTopic(topic: Topic)
 
     @Query("UPDATE topics SET isDone = NOT isDone WHERE id = :topicId")
