@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.presentation.topicScreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nada.studytracker.ui.theme.StudyTrackerTheme
+import com.nada.studytracker.data.local.Topic
+import com.nada.studytracker.presentation.theme.StudyTrackerTheme
 
 @Composable
 fun TopicListScreen(

@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nada.studytracker.ui.theme.StudyTrackerTheme
+import com.nada.studytracker.presentation.addScreen.AddTopicScreen
+import com.nada.studytracker.presentation.theme.StudyTrackerTheme
+import com.nada.studytracker.presentation.topicScreen.TopicListScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

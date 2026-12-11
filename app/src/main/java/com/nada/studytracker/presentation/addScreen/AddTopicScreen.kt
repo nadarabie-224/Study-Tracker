@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.presentation.addScreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.nada.studytracker.ui.theme.StudyTrackerTheme
+import com.nada.studytracker.presentation.theme.StudyTrackerTheme
 
 @Composable
 fun AddTopicScreen(
@@ -47,12 +47,11 @@ fun AddTopicScreen(
 
         Button(
             onClick = {
-                if (title.isNotBlank()) {
-                    onSaveClick(title, note)
-                    title = ""
-                    note = ""
-                }
+                onSaveClick(title, note)
+                title = ""
+                note = ""
             },
+            enabled = title.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Save")
