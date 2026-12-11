@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nada.studytracker.ui.theme.StudyTrackerTheme
+import com.nada.studytracker.data.local.Topic
+import com.nada.studytracker.presentation.addScreen.AddTopicScreen
+import com.nada.studytracker.presentation.topicScreen.TopicListScreen
+import com.nada.studytracker.presentation.theme.StudyTrackerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,10 +23,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             StudyTrackerTheme {
                 val viewModel: StudyViewModel = viewModel()
-                val topics by viewModel.topics.collectAsStateWithLifecycle()
+                val topics: List<Topic> by viewModel.topics.collectAsStateWithLifecycle()
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(modifier = Modifier.padding(innerPadding)) {
+                Scaffold(modifier = Modifier.Companion.fillMaxSize()) { innerPadding ->
+                    Column(modifier = Modifier.Companion.padding(innerPadding)) {
                         AddTopicScreen(
                             onSaveClick = { title, note ->
                                 viewModel.addTopic(title, note)
@@ -32,7 +34,7 @@ class MainActivity : ComponentActivity() {
                         )
                         TopicListScreen(
                             topics = topics,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.Companion.weight(1f)
                         )
                     }
                 }
@@ -40,5 +42,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-

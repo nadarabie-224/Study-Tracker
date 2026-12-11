@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

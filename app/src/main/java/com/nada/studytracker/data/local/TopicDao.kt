@@ -1,4 +1,4 @@
-package com.nada.studytracker
+package com.nada.studytracker.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -12,7 +12,7 @@ interface TopicDao {
     @Query("SELECT * FROM topics")
     fun getAllTopics(): Flow<List<Topic>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertTopic(topic: Topic)
 
     @Query("UPDATE topics SET isDone = NOT isDone WHERE id = :topicId")

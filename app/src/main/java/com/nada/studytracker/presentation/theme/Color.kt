@@ -1,4 +1,4 @@
-package com.nada.studytracker.ui.theme
+package com.nada.studytracker.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
