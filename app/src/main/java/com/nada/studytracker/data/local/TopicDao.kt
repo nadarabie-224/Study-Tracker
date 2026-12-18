@@ -1,6 +1,7 @@
 package com.nada.studytracker.data.local
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -17,4 +18,7 @@ interface TopicDao {
 
     @Query("UPDATE topics SET isDone = NOT isDone WHERE id = :topicId")
     suspend fun toggleTopicDone(topicId: String)
+
+    @Delete
+    suspend fun deleteTopic(topic: Topic)
 }

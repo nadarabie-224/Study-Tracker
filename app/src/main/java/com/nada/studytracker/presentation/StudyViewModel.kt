@@ -31,4 +31,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             topicDao.toggleTopicDone(topicId)
         }
     }
+
+    fun deleteTopic(topic: Topic) {
+        viewModelScope.launch {
+            topicDao.deleteTopic(topic)
+        }
+    }
 }
