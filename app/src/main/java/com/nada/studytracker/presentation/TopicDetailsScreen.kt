@@ -1,6 +1,7 @@
 package com.nada.studytracker.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +54,20 @@ fun TopicDetailsScreen(
             )
         }
     ) { innerPadding ->
-        if (topic != null) {
+        if (topic == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Topic not found",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        } else {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -97,10 +111,7 @@ fun TopicDetailsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedButton(
-                    onClick = {
-                        onDeleteClick(topic)
-                        onBackClick()
-                    },
+                    onClick = { onDeleteClick(topic) },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error

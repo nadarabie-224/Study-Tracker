@@ -24,8 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nada.studytracker.data.local.Topic
+import com.nada.studytracker.presentation.theme.StudyTrackerTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,5 +113,21 @@ fun TopicCard(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TopicListScreenPreview() {
+    StudyTrackerTheme {
+        val sampleTopics = listOf(
+            Topic(title = "Kotlin Basics", note = "Variables and functions", isDone = true),
+            Topic(title = "Compose Navigation", note = "NavHost and Routes", isDone = false)
+        )
+        TopicListScreen(
+            topics = sampleTopics,
+            onAddClick = {},
+            onTopicClick = {}
+        )
     }
 }

@@ -5,11 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.nada.studytracker.presentation.addScreen.AddTopicScreen
 import com.nada.studytracker.presentation.theme.StudyTrackerTheme
 import com.nada.studytracker.presentation.topicScreen.TopicListScreen
@@ -20,35 +23,51 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             StudyTrackerTheme {
+                val navController = rememberNavController()
                 val viewModel: StudyViewModel = viewModel()
                 val topics by viewModel.topics.collectAsStateWithLifecycle()
 
-                var currentScreen by remember { mutableStateOf("home") }
-                var selectedTopicId by remember { mutableStateOf<String?>(null) }
-
-                when (currentScreen) {
-                    "home" -> {
+                NavHost(
+                    navController = navController,
+                    startDestination = Routes.HOME
+                ) {
+                    composable(Routes.HOME) {
                         TopicListScreen(
                             topics = topics,
-                            onAddClick = { currentScreen = "add" },
+                            onAddClick = {
+                                navController.navigate(Routes.ADD)
+                            },
                             onTopicClick = { topic ->
-                                selectedTopicId = topic.id
-                                currentScreen = "details"
+                                navController.navigate(Routes.detailsRoute(topic.id))
                             }
                         )
                     }
 
-                    "add" -> {
+                    composable(Routes.ADD) {
+                        val navigateBack = dropUnlessResumed {
+                            navController.popBackStack()
+                        }
                         AddTopicScreen(
                             onSaveClick = { title, note ->
                                 viewModel.addTopic(title, note)
+                                navigateBack()
                             },
-                            onBackClick = { currentScreen = "home" }
+                            onBackClick = navigateBack
                         )
                     }
 
-                    "details" -> {
-                        val selectedTopic = topics.find { it.id == selectedTopicId }
+                    composable(
+                        route = Routes.DETAILS,
+                        arguments = listOf(
+                            navArgument("topicId") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val topicId = backStackEntry.arguments?.getString("topicId")
+                        val selectedTopic = topics.find { it.id == topicId }
+                        val navigateBack = dropUnlessResumed {
+                            navController.popBackStack()
+                        }
+
                         TopicDetailsScreen(
                             topic = selectedTopic,
                             onToggleDoneClick = { id ->
@@ -56,8 +75,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onDeleteClick = { topic ->
                                 viewModel.deleteTopic(topic)
+                                navigateBack()
                             },
-                            onBackClick = { currentScreen = "home" }
+                            onBackClick = navigateBack
                         )
                     }
                 }
