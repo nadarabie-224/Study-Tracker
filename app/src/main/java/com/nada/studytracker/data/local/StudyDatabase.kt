@@ -5,7 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Topic::class], version = 1, exportSchema = false)
+object Constant {
+    const val DATABASE_NAME = "study_database"
+}
+
+@Database(entities = [Topic::class], version = 2, exportSchema = false)
 abstract class StudyDatabase : RoomDatabase() {
 
     abstract fun topicDao(): TopicDao
@@ -19,7 +23,7 @@ abstract class StudyDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     StudyDatabase::class.java,
-                    "study_database"
+                    Constant.DATABASE_NAME
                 ).build()
                 INSTANCE = instance
                 instance

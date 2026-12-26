@@ -5,10 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,66 +27,46 @@ class MainActivity : ComponentActivity() {
                 val viewModel: StudyViewModel = viewModel()
                 val topics by viewModel.topics.collectAsStateWithLifecycle()
 
-                var currentScreen by remember { mutableStateOf("home") }
-                var selectedTopicId by remember { mutableStateOf<String?>(null) }
-
-                when (currentScreen) {
-                    "home" -> {
-                        TopicListScreen(
-                            topics = topics,
-                            onAddClick = { currentScreen = "add" },
-                            onTopicClick = { topic ->
-                                selectedTopicId = topic.id
-                                currentScreen = "details"
-                            }
-                        )
-                    }
-
-                    "add" -> {
                 NavHost(
                     navController = navController,
-                    startDestination = "home"
+                    startDestination = Routes.HOME
                 ) {
-                    composable("home") {
+                    composable(Routes.HOME) {
                         TopicListScreen(
                             topics = topics,
                             onAddClick = {
-                                navController.navigate("add")
+                                navController.navigate(Routes.ADD)
                             },
                             onTopicClick = { topic ->
-                                navController.navigate("details/${topic.id}")
+                                navController.navigate(Routes.detailsRoute(topic.id))
                             }
                         )
                     }
 
-                    composable("add") {
+                    composable(Routes.ADD) {
+                        val navigateBack = dropUnlessResumed {
+                            navController.popBackStack()
+                        }
                         AddTopicScreen(
                             onSaveClick = { title, note ->
                                 viewModel.addTopic(title, note)
+                                navigateBack()
                             },
-                            onBackClick = {
-                                navController.popBackStack()
-                            }
-                            },
-                            onBackClick = { currentScreen = "home" }
+                            onBackClick = navigateBack
                         )
                     }
 
-                    "details" -> {
-                        val selectedTopic = topics.find { it.id == selectedTopicId }
-                        TopicDetailsScreen(
-                            topic = selectedTopic,
-                            onToggleDoneClick = { id ->
-                                viewModel.toggleTopicDone(id)
-                            },
-                            onDeleteClick = { topic ->
-                                viewModel.deleteTopic(topic)
-                            },
-                            onBackClick = { currentScreen = "home" }
+                    composable(
+                        route = Routes.DETAILS,
+                        arguments = listOf(
+                            navArgument("topicId") { type = NavType.StringType }
                         )
                     ) { backStackEntry ->
                         val topicId = backStackEntry.arguments?.getString("topicId")
                         val selectedTopic = topics.find { it.id == topicId }
+                        val navigateBack = dropUnlessResumed {
+                            navController.popBackStack()
+                        }
 
                         TopicDetailsScreen(
                             topic = selectedTopic,
@@ -97,10 +75,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onDeleteClick = { topic ->
                                 viewModel.deleteTopic(topic)
+                                navigateBack()
                             },
-                            onBackClick = {
-                                navController.popBackStack()
-                            }
+                            onBackClick = navigateBack
                         )
                     }
                 }
