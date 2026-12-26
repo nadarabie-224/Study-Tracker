@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -26,6 +29,22 @@ class MainActivity : ComponentActivity() {
                 val viewModel: StudyViewModel = viewModel()
                 val topics by viewModel.topics.collectAsStateWithLifecycle()
 
+                var currentScreen by remember { mutableStateOf("home") }
+                var selectedTopicId by remember { mutableStateOf<String?>(null) }
+
+                when (currentScreen) {
+                    "home" -> {
+                        TopicListScreen(
+                            topics = topics,
+                            onAddClick = { currentScreen = "add" },
+                            onTopicClick = { topic ->
+                                selectedTopicId = topic.id
+                                currentScreen = "details"
+                            }
+                        )
+                    }
+
+                    "add" -> {
                 NavHost(
                     navController = navController,
                     startDestination = "home"
@@ -50,13 +69,22 @@ class MainActivity : ComponentActivity() {
                             onBackClick = {
                                 navController.popBackStack()
                             }
+                            },
+                            onBackClick = { currentScreen = "home" }
                         )
                     }
 
-                    composable(
-                        route = "details/{topicId}",
-                        arguments = listOf(
-                            navArgument("topicId") { type = NavType.StringType }
+                    "details" -> {
+                        val selectedTopic = topics.find { it.id == selectedTopicId }
+                        TopicDetailsScreen(
+                            topic = selectedTopic,
+                            onToggleDoneClick = { id ->
+                                viewModel.toggleTopicDone(id)
+                            },
+                            onDeleteClick = { topic ->
+                                viewModel.deleteTopic(topic)
+                            },
+                            onBackClick = { currentScreen = "home" }
                         )
                     ) { backStackEntry ->
                         val topicId = backStackEntry.arguments?.getString("topicId")
